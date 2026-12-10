@@ -3,5 +3,5 @@
   become: true
   ansible.builtin.apt:
     update_cache: true
-    cache_valid_time: 0
+    cache_valid_time: '{{ docker_apt_cache_valid_time }}'
   changed_when: false
