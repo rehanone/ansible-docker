@@ -75,6 +75,24 @@ This example shows minimum required options for using this role.
         docker:
 ```
 
+### 3. Network Only Mode
+
+Set `docker_network_only: true` to manage Docker networks only. This mode requires Docker to already be installed and running on the target host; package installation/upgrades, apt repository management, apt cache updates and Docker service management are all skipped.
+
+```yaml
+- hosts: all
+  roles:
+    - role: rehanone.docker
+      vars:
+        docker_network_only: true
+        docker:
+          networks:
+            - name: backplain
+              state: present
+```
+
+`docker_network_only` defaults to `false`, which preserves the full installation and service management behavior described above.
+
 License
 -------
 

@@ -45,34 +45,28 @@
 - name: Setup support packages
   become: true
   ansible.builtin.package:
-    name: '{{ package }}'
+    name: '{{ docker_config.support.packages }}'
     state: '{{ docker_config.support.state }}'
-  when: docker_config.support.manage
-  loop: '{{ docker_config.support.packages }}'
-  loop_control:
-    loop_var: package
+  when: docker_config.support.manage and (docker_config.support.packages | length) > 0 and not (docker_network_only | bool)
 
 - name: Setup | include task > upstream-add.yml
   ansible.builtin.include_tasks:
     file: upstream-add.yml
   vars:
     upstream: '{{ docker_config.upstream }}'
-  when: docker_config.upstream.state == 'present' and docker_config.upstream.manage
+  when: docker_config.upstream.state == 'present' and docker_config.upstream.manage and not (docker_network_only | bool)
 
 - name: Install | include task > update-cache.yml
   ansible.builtin.include_tasks:
     file: update-cache.yml
-  when: docker_config.main.state == 'present' and docker_config.main.manage and ansible_facts['os_family'] == 'Debian'
+  when: docker_config.main.state == 'present' and docker_config.main.manage and ansible_facts['os_family'] == 'Debian' and not (docker_network_only | bool)
 
 - name: Setup main packages
   become: true
   ansible.builtin.package:
-    name: '{{ package }}'
+    name: '{{ docker_config.main.packages }}'
     state: '{{ docker_config.main.state }}'
-  when: docker_config.main.manage
-  loop: '{{ docker_config.main.packages }}'
-  loop_control:
-    loop_var: package
+  when: docker_config.main.manage and (docker_config.main.packages | length) > 0 and not (docker_network_only | bool)
   notify: Restart Docker
 
 - name: Ensure docker service is started
@@ -80,7 +74,7 @@
     name: '{{ docker_config.service.name }}'
     enabled: '{{ docker_config.service.enabled }}'
     state: '{{ docker_config.service.state }}'
-  when: docker_config.main.state == 'present' and docker_config.service.manage
+  when: docker_config.main.state == 'present' and docker_config.service.manage and not (docker_network_only | bool)
 
 - name: Setup networks
   community.docker.docker_network:
@@ -97,4 +91,4 @@
     file: upstream-remove.yml
   vars:
     upstream: '{{ docker_config.upstream }}'
-  when: docker_config.upstream.state == 'absent' and docker_config.upstream.manage
+  when: docker_config.upstream.state == 'absent' and docker_config.upstream.manage and not (docker_network_only | bool)

@@ -4,6 +4,11 @@
 # Default value for debug is false
 docker_debug: false
 
+# When true, only docker networks are managed; packages, apt cache, upstream repo and service are left untouched
+docker_network_only: false
+
+docker_apt_cache_valid_time: 3600
+
 docker_upstream_key_home: '/etc/apt/keyrings'
 docker_upstream_key_file: 'docker.asc'
 
